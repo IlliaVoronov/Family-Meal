@@ -1,6 +1,27 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
+const fontImport = `
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap');
+`
+
+const buttonMotionClass =
+  'transition-[transform,box-shadow,background-color] duration-[180ms] ease-out hover:-translate-y-px'
+
+const secondaryButtonClass = [
+  'inline-flex items-center justify-center rounded-full border-2 border-[#342C2A] bg-[#F7D774] text-[#342C2A] cursor-pointer',
+  'hover:shadow-[0_2px_0_#342C2A,0_12px_22px_rgba(52,44,42,0.16)]',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#342C2A]',
+  buttonMotionClass,
+].join(' ')
+
+const primaryButtonClass = [
+  'inline-flex items-center justify-center rounded-full border border-[#342C2A] bg-[linear-gradient(180deg,#F25F4C_0%,#C84338_100%)] text-white cursor-pointer',
+  'hover:shadow-[0_2px_0_#342C2A,0_14px_26px_rgba(200,67,56,0.3),inset_0_1px_0_rgba(255,255,255,0.22)]',
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#342C2A]',
+  buttonMotionClass,
+].join(' ')
+
 type Card = {
   prompt: string
   task: string
@@ -39,6 +60,41 @@ type PointerState = {
 
 function wrapIndex(index: number) {
   return (index + cards.length) % cards.length
+}
+
+function DeckCardFace({
+  label,
+  title,
+  footer,
+  backFace = false,
+}: {
+  label: string
+  title: string
+  footer: string
+  backFace?: boolean
+}) {
+  return (
+    <span
+      className={[
+        'card-face border-2 border-black bg-white p-8 text-center',
+        backFace ? 'card-back' : '',
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <span className="flex h-full w-full flex-col items-center justify-center">
+        <span className="mb-4 text-xs uppercase tracking-widest text-[#342C2A]">
+          {label}
+        </span>
+        <strong className="text-2xl font-semibold leading-snug text-[#342C2A] sm:text-3xl">
+          {title}
+        </strong>
+        <span className="mt-8 text-sm text-[#342C2A]">
+          {footer}
+        </span>
+      </span>
+    </span>
+  )
 }
 
 function CardsGamePage() {
@@ -242,199 +298,216 @@ function CardsGamePage() {
   }
 
   return (
-    <main className="mx-auto min-h-screen w-full max-w-7xl border-x border-black bg-white px-4 py-8 text-black sm:px-6 lg:px-10">
-      <header className="border-b border-black pb-6">
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="mx-auto max-w-3xl text-center text-xl font-semibold leading-snug sm:text-2xl">
-            Press on the card to turn it around and do the task
-          </h1>
-          <Link
-            to="/"
-            className="shrink-0 border border-black px-4 py-2 text-sm font-medium"
-          >
-            Back home
-          </Link>
-        </div>
-      </header>
+    <>
+      <style>{fontImport}</style>
+      <main className="min-h-screen md:bg-[radial-gradient(circle_at_top_left,rgba(247,215,116,0.55),transparent_28%),radial-gradient(circle_at_top_right,rgba(242,95,76,0.14),transparent_24%),linear-gradient(180deg,#FFF9EA_0%,#FFF4D6_100%)] text-[#342C2A] antialiased [font-family:'Quicksand',sans-serif] sm:px-6 lg:px-10">
+        <div className="relative mx-auto min-h-[calc(100vh-3rem)] w-full max-w-[1200px] overflow-hidden rounded-[26px] border-2 border-[#342C2A] bg-[linear-gradient(180deg,rgba(255,249,234,0.98)_0%,rgba(255,244,214,0.98)_100%)] shadow-[0_18px_40px_rgba(52,44,42,0.14),0_0_0_8px_rgba(255,255,255,0.24)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-14 h-44 w-44 rounded-full bg-[rgba(247,215,116,0.34)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-16 bottom-20 h-40 w-40 rounded-full bg-[rgba(242,95,76,0.12)]"
+          />
 
-      <section aria-label="Card deck" className="pt-8">
-        <div className="mx-auto flex max-w-[860px] flex-col gap-5 md:flex-row md:items-center md:justify-center md:gap-10">
-          <div className="w-full md:w-[420px]">
-            <div ref={stageRef} className="deck-stage" aria-live="polite">
-              <div className="deck-card card-behind" aria-hidden="true">
-                <div className="flex h-full flex-col items-center justify-center border-2 border-black bg-white p-8 text-center">
-                  <span className="mb-4 text-xs uppercase tracking-widest">
-                    Front of card
-                  </span>
-                  <strong className="text-2xl font-semibold leading-snug sm:text-3xl">
-                    {behind.prompt}
-                  </strong>
-                  <span className="mt-8 text-sm">Tap to reveal the task</span>
+          <div className="relative z-[1]">
+            <header className="border-b-2 border-[#342C2A] bg-[rgba(255,249,234,0.9)] px-5 py-5 md:px-8">
+              <div className="flex  items-center gap-4 flex-row justify-between">
+                <h1 className="max-w-3xl text-center text-xl font-semibold leading-snug text-[#342C2A] mdtext-3xl font-['Fraunces',serif]">
+                  Press on the card to turn it around and do the task
+                </h1>
+                <Link
+                  to="/"
+                  className={`${secondaryButtonClass} shrink-0 px-5 py-2 text-sm font-semibold`}
+                >
+                  Back home
+                </Link>
+              </div>
+            </header>
+
+            <section aria-label="Card deck" className="px-4 py-8 sm:px-8">
+              <div className="mx-auto flex max-w-[900px] flex-col items-center gap-6 md:flex-row md:items-center md:justify-center md:gap-8">
+                <div className="w-full md:w-[420px]">
+                  <div ref={stageRef} className="deck-stage" aria-live="polite">
+                    <div className="deck-card card-behind" aria-hidden="true">
+                      <DeckCardFace
+                        label="Front of card"
+                        title={behind.prompt}
+                        footer="Tap to reveal the task"
+                      />
+                    </div>
+
+                    <button
+                      type="button"
+                      aria-label="Flip current card"
+                      aria-pressed={isFlipped}
+                      className={[
+                        'deck-card',
+                        'card-top',
+                        'block bg-white text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#342C2A] focus-visible:ring-offset-4',
+                        isDragging ? 'is-dragging' : '',
+                        isExiting ? 'is-exiting' : '',
+                        isResetting ? 'is-resetting' : '',
+                        isFlipped ? 'is-flipped' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                      style={
+                        {
+                          '--drag-x': `${dragStyle.x}px`,
+                          '--drag-y': `${dragStyle.y}px`,
+                          '--drag-rotation': `${dragStyle.rotation}deg`,
+                          opacity: cardOpacity,
+                        } as React.CSSProperties
+                      }
+                      onPointerDown={(event) => {
+                        if (isAnimating) return
+                        if (event.pointerType === 'mouse' && event.button !== 0)
+                          return
+
+                        beginGesture(
+                          event.pointerId,
+                          event.clientX,
+                          event.clientY,
+                        )
+
+                        try {
+                          event.currentTarget.setPointerCapture(event.pointerId)
+                        } catch {
+                          // Older browsers may reject capture; dragging still works.
+                        }
+                      }}
+                      onPointerMove={(event) => {
+                        moveGesture(
+                          event.pointerId,
+                          event.clientX,
+                          event.clientY,
+                          event,
+                        )
+                      }}
+                      onPointerUp={(event) => {
+                        finishGesture(event.pointerId)
+                        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                          try {
+                            event.currentTarget.releasePointerCapture(
+                              event.pointerId,
+                            )
+                          } catch {
+                            // Ignore capture release failures.
+                          }
+                        }
+                      }}
+                      onPointerCancel={(event) => {
+                        finishGesture(event.pointerId, true)
+                      }}
+                      onLostPointerCapture={(event) => {
+                        if (
+                          pointerStateRef.current.activePointerId ===
+                          event.pointerId
+                        ) {
+                          finishGesture(event.pointerId, true)
+                        }
+                      }}
+                      onClick={(event) => {
+                        if (
+                          performance.now() < suppressClickUntilRef.current ||
+                          isAnimating
+                        ) {
+                          event.preventDefault()
+                        }
+                      }}
+                    >
+                      <span className="card-inner">
+                        <DeckCardFace
+                          label="Front of card"
+                          title={current.prompt}
+                          footer="Tap to reveal the task"
+                        />
+                        <DeckCardFace
+                          label="Task"
+                          title={current.task}
+                          footer="Tap to return"
+                          backFace
+                        />
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="w-full md:w-[320px]">
+                  <div className="rounded-[28px] border-2 border-[#342C2A] bg-[linear-gradient(180deg,rgba(255,249,234,0.95)_0%,rgba(255,244,214,0.96)_100%)] p-5 shadow-[8px_8px_0_rgba(52,44,42,0.08)]">
+                    <p
+                      className="inline-flex rounded-full border border-[rgba(52,44,42,0.12)] bg-[rgba(247,215,116,0.36)] px-3 py-1 text-sm font-semibold text-[#342C2A]"
+                      aria-hidden="true"
+                    >
+                      Swipe left or right to change cards
+                    </p>
+
+                    <div
+                      className="mt-5 grid grid-cols-2 gap-4"
+                      aria-label="Card navigation"
+                    >
+                      <button
+                        type="button"
+                        className={`${secondaryButtonClass} px-4 py-3 font-semibold`}
+                        onClick={() => swipeCard(1, 0, -1)}
+                      >
+                        Previous btn
+                      </button>
+                      <button
+                        type="button"
+                        className={`${primaryButtonClass} px-4 py-3 font-semibold`}
+                        onClick={() => swipeCard(-1, 0, 1)}
+                      >
+                        Next btn
+                      </button>
+                    </div>
+
+                    <div className="mt-5 border-t-2 border-[rgba(52,44,42,0.16)] pt-5">
+                      <button
+                        type="button"
+                        aria-expanded={instructionsOpen}
+                        aria-controls="instructions"
+                        className="flex w-full items-center justify-between rounded-[22px] border-2 border-[#342C2A] bg-[rgba(255,255,255,0.72)] px-4 py-3 text-left font-semibold text-[#342C2A] shadow-[0_4px_12px_rgba(52,44,42,0.08)]"
+                        onClick={() => setInstructionsOpen((value) => !value)}
+                      >
+                        <span>Btn see instructions</span>
+                        <span
+                          aria-hidden="true"
+                          className="grid h-8 w-8 place-items-center rounded-full bg-[rgba(242,95,76,0.14)] text-lg transition-transform"
+                          style={{
+                            transform: instructionsOpen
+                              ? 'rotate(180deg)'
+                              : 'rotate(0deg)',
+                          }}
+                        >
+                          ↓
+                        </span>
+                      </button>
+
+                      {instructionsOpen ? (
+                        <div
+                          id="instructions"
+                          className="mt-3 rounded-[22px] border-2 border-[#342C2A] bg-[rgba(255,255,255,0.72)] p-4 text-[rgba(52,44,42,0.88)] shadow-[0_4px_12px_rgba(52,44,42,0.06)]"
+                        >
+                          <p>
+                            Tap a card to turn it over. Swipe it left for the
+                            next card or right for the previous card. A turned
+                            card keeps its visible side while it is being
+                            swiped away.
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              <button
-                type="button"
-                aria-label="Flip current card"
-                aria-pressed={isFlipped}
-                className={[
-                  'deck-card',
-                  'card-top',
-                  'block bg-white text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-4',
-                  isDragging ? 'is-dragging' : '',
-                  isExiting ? 'is-exiting' : '',
-                  isResetting ? 'is-resetting' : '',
-                  isFlipped ? 'is-flipped' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                style={
-                  {
-                    '--drag-x': `${dragStyle.x}px`,
-                    '--drag-y': `${dragStyle.y}px`,
-                    '--drag-rotation': `${dragStyle.rotation}deg`,
-                    opacity: cardOpacity,
-                  } as React.CSSProperties
-                }
-                onPointerDown={(event) => {
-                  if (isAnimating) return
-                  if (event.pointerType === 'mouse' && event.button !== 0)
-                    return
-
-                  beginGesture(event.pointerId, event.clientX, event.clientY)
-
-                  try {
-                    event.currentTarget.setPointerCapture(event.pointerId)
-                  } catch {
-                    // Older browsers may reject capture; dragging still works.
-                  }
-                }}
-                onPointerMove={(event) => {
-                  moveGesture(
-                    event.pointerId,
-                    event.clientX,
-                    event.clientY,
-                    event,
-                  )
-                }}
-                onPointerUp={(event) => {
-                  finishGesture(event.pointerId)
-                  if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                    try {
-                      event.currentTarget.releasePointerCapture(event.pointerId)
-                    } catch {
-                      // Ignore capture release failures.
-                    }
-                  }
-                }}
-                onPointerCancel={(event) => {
-                  finishGesture(event.pointerId, true)
-                }}
-                onLostPointerCapture={(event) => {
-                  if (
-                    pointerStateRef.current.activePointerId === event.pointerId
-                  ) {
-                    finishGesture(event.pointerId, true)
-                  }
-                }}
-                onClick={(event) => {
-                  if (
-                    performance.now() < suppressClickUntilRef.current ||
-                    isAnimating
-                  ) {
-                    event.preventDefault()
-                  }
-                }}
-              >
-                <span className="card-inner">
-                  <span className="card-face border-2 border-black bg-white p-8 text-center">
-                    <span className="mb-4 text-xs uppercase tracking-widest">
-                      Front of card
-                    </span>
-                    <strong className="text-2xl font-semibold leading-snug sm:text-3xl">
-                      {current.prompt}
-                    </strong>
-                    <span className="mt-8 text-sm">Tap to reveal the task</span>
-                  </span>
-
-                  <span className="card-face card-back border-2 border-black bg-white p-8 text-center">
-                    <span className="mb-4 text-xs uppercase tracking-widest">
-                      Task
-                    </span>
-                    <strong className="text-2xl font-semibold leading-snug sm:text-3xl">
-                      {current.task}
-                    </strong>
-                    <span className="mt-8 text-sm">Tap to return</span>
-                  </span>
-                </span>
-              </button>
-            </div>
-          </div>
-
-          <div className="md:w-[320px] md:pt-6">
-            <p className="text-center text-sm md:text-left" aria-hidden="true">
-              Swipe left or right to change cards
-            </p>
-
-            <div
-              className="mt-5 grid grid-cols-2 gap-4"
-              aria-label="Card navigation"
-            >
-              <button
-                type="button"
-                className="border-2 border-black px-4 py-3 font-medium"
-                onClick={() => swipeCard(1, 0, -1)}
-              >
-                Previous btn
-              </button>
-              <button
-                type="button"
-                className="border-2 border-black px-4 py-3 font-medium"
-                onClick={() => swipeCard(-1, 0, 1)}
-              >
-                Next btn
-              </button>
-            </div>
-
-            <div className="mt-5 border-t border-black pt-5">
-              <button
-                type="button"
-                aria-expanded={instructionsOpen}
-                aria-controls="instructions"
-                className="flex w-full items-center justify-between border-2 border-black px-4 py-3 text-left font-medium"
-                onClick={() => setInstructionsOpen((value) => !value)}
-              >
-                <span>Btn see instructions</span>
-                <span
-                  aria-hidden="true"
-                  className="text-xl transition-transform"
-                  style={{
-                    transform: instructionsOpen
-                      ? 'rotate(180deg)'
-                      : 'rotate(0deg)',
-                  }}
-                >
-                  ↓
-                </span>
-              </button>
-
-              {instructionsOpen ? (
-                <div
-                  id="instructions"
-                  className="border-x-2 border-b-2 border-black p-4"
-                >
-                  <p>
-                    Tap a card to turn it over. Swipe it left for the next card
-                    or right for the previous card. A turned card keeps its
-                    visible side while it is being swiped away.
-                  </p>
-                </div>
-              ) : null}
-            </div>
+            </section>
           </div>
         </div>
-      </section>
-    </main>
+      </main>
+    </>
   )
 }
 
