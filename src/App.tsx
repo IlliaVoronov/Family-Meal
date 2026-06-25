@@ -1,5 +1,6 @@
 import { Link, Route, Routes } from 'react-router-dom'
 import './App.css'
+import familyDinnerImage from './assets/imgs/pablo-merchan-montes-wYOPqmtDD0w-unsplash.jpg'
 import CardsGamePage from './pages/CardsGamePage'
 
 function App() {
@@ -64,10 +65,12 @@ function LandingPage() {
             </div>
 
             <div className="p-7 md:p-10">
-              <div className="flex h-full min-h-[260px] items-center justify-center border-2 border-dashed border-black text-center text-sm uppercase tracking-widest">
-                Family image
-                <br />
-                or card preview
+              <div className="h-full min-h-[260px] overflow-hidden border-2 border-black">
+                <img
+                  src={familyDinnerImage}
+                  alt="Family gathered around a dinner table"
+                  className="h-full w-full object-cover"
+                />
               </div>
             </div>
           </section>
